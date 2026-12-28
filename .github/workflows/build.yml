@@ -1,0 +1,87 @@
+name: Build cueMIGRATE
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which packages to build
+        type: choice
+        options:
+          - all
+          - windows
+          - linux
+        default: all
+
+jobs:
+  windows:
+    name: Windows x64
+    if: ${{ inputs.target == 'all' || inputs.target == 'windows' }}
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require x64
+        shell: bash
+        run: |
+          set -eu
+          arch=$(cmd //c echo %PROCESSOR_ARCHITECTURE%)
+          echo "PROCESSOR_ARCHITECTURE=$arch"
+          case "$arch" in
+            AMD64|amd64) ;;
+            *) echo "expected Windows x64" >&2; exit 1 ;;
+          esac
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Build ConvertWithMoss and the package
+        shell: bash
+        run: |
+          set -eu
+          bash tools/ci-setup.sh windows
+          # shellcheck disable=SC1091
+          . "${RUNNER_TEMP}/cuemigrate-ci/env.sh"
+          bash tools/package-release.sh windows
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cueMIGRATE-windows-x64
+          path: |
+            artifacts/release/win/cueMIGRATE-1.0.0-Windows-x64.exe
+            artifacts/release/win/payload
+            artifacts/release/win/installer
+          if-no-files-found: error
+          retention-days: 1
+
+  linux:
+    name: Linux x64
+    if: ${{ inputs.target == 'all' || inputs.target == 'linux' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require x64
+        run: |
+          set -eu
+          uname -m
+          test "$(uname -m)" = x86_64
+
+      - name: Build ConvertWithMoss and the AppImage
+        run: |
+          set -eu
+          bash tools/ci-setup.sh linux
+          # shellcheck disable=SC1091
+          . "${RUNNER_TEMP}/cuemigrate-ci/env.sh"
+          bash tools/package-release.sh linux
+
+      - name: Upload Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: cueMIGRATE-linux-x64
+          path: artifacts/release/linux/cueMIGRATE-1.0.0-Linux-x64.AppImage
+          if-no-files-found: error
+          retention-days: 1

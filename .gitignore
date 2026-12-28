@@ -1,0 +1,71 @@
+# Local test kits, output and notes
+/TestKits/
+/TestOutput/
+/DEVELOPMENT.md
+/Design_Reference.md
+
+# Operating system
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editors and local environments
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*~
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Java
+target/
+*.class
+.gradle/
+
+# Native and CMake build output
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# Packaged applications and installers
+/artifacts/
+/testbuild/
+dist/
+out/
+*.app/
+*.dmg
+*.pkg
+*.exe
+*.msi
+
+# Logs and caches
+*.log
+.cache/
+tmp/
+
+# Generated presets and reports, if they land outside TestOutput
+*.cuekit
+Conversion_Report.txt
+
+# Credentials, tokens, and signing material
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+*.key
+*.cer
+*.mobileprovision
